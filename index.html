@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JaguarDaz – Musik Copyrights</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #060c08;
+      --surface:   #0a1310;
+      --border:    #162418;
+      --accent:    #39ff88;
+      --accent2:   #00c957;
+      --text:      #dff0e6;
+      --muted:     #4a6655;
+      --font-head: 'Syne', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(57,255,136,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(57,255,136,.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Top-left glow */
+    body::after {
+      content: '';
+      position: fixed;
+      width: 700px; height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(57,255,136,.07) 0%, transparent 65%);
+      top: -250px; left: -250px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb2 {
+      position: fixed;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,201,87,.05) 0%, transparent 65%);
+      bottom: -120px; right: -120px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Header ── */
+    header {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 60px 24px 44px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .channel-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .68rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(57,255,136,.3);
+      padding: 5px 16px;
+      border-radius: 2px;
+      margin-bottom: 22px;
+      animation: fadeDown .5s ease both;
+      text-decoration: none;
+      transition: background .2s, border-color .2s;
+    }
+    .channel-badge:hover {
+      background: rgba(57,255,136,.07);
+      border-color: var(--accent);
+    }
+    .channel-badge svg { width: 14px; height: 14px; fill: var(--accent); flex-shrink: 0; }
+
+    h1 {
+      font-family: var(--font-head);
+      font-size: clamp(2.4rem, 7vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -.03em;
+      animation: fadeDown .5s .1s ease both;
+    }
+    h1 .green { color: var(--accent); }
+
+    .subtitle {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: .75rem;
+      letter-spacing: .06em;
+      animation: fadeDown .5s .2s ease both;
+    }
+
+    /* ── Main ── */
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    .section-label {
+      font-size: .62rem;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Song grid ── */
+    .song-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 10px;
+      margin-bottom: 40px;
+    }
+
+    .song-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      padding: 16px 20px;
+      text-align: left;
+      border-radius: 4px;
+      transition: border-color .2s, transform .15s, box-shadow .2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .song-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(57,255,136,.05), transparent);
+      opacity: 0;
+      transition: opacity .2s;
+    }
+    .song-btn:hover {
+      border-color: var(--accent2);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(57,255,136,.07);
+    }
+    .song-btn:hover::before { opacity: 1; }
+    .song-btn.active {
+      border-color: var(--accent);
+      background: rgba(57,255,136,.04);
+      box-shadow: 0 0 0 1px rgba(57,255,136,.15);
+    }
+
+    .song-number {
+      font-size: .58rem;
+      color: var(--accent);
+      letter-spacing: .14em;
+      margin-bottom: 7px;
+      opacity: .65;
+    }
+    .song-title {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: .93rem;
+      line-height: 1.35;
+    }
+    .song-artist {
+      font-size: .7rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ── Copyright panel ── */
+    .copyright-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transition: max-height .4s cubic-bezier(.4,0,.2,1), opacity .3s ease, padding .3s ease;
+    }
+    .copyright-panel.visible {
+      max-height: 600px;
+      opacity: 1;
+      padding: 26px 30px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .panel-title {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: .95rem;
+      color: var(--accent);
+    }
+    .copy-btn {
+      background: rgba(57,255,136,.08);
+      border: 1px solid rgba(57,255,136,.25);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: .62rem;
+      letter-spacing: .12em;
+      padding: 5px 14px;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: background .2s;
+    }
+    .copy-btn:hover { background: rgba(57,255,136,.18); }
+    .copy-btn.copied {
+      color: #39ff88;
+      border-color: #39ff88;
+      background: rgba(57,255,136,.15);
+    }
+
+    .copyright-text {
+      font-size: .78rem;
+      line-height: 2;
+      color: #8ab89a;
+      white-space: pre-line;
+      user-select: all;
+    }
+
+    /* ── Footer ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 22px;
+      border-top: 1px solid var(--border);
+      font-size: .62rem;
+      color: var(--muted);
+      letter-spacing: .1em;
+    }
+    footer a {
+      color: var(--accent2);
+      text-decoration: none;
+    }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── Animations ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .song-btn { animation: fadeIn .4s ease both; }
+  </style>
+</head>
+<body>
+<div class="orb2"></div>
+
+<header>
+  <a class="channel-badge" href="https://www.youtube.com/@JaguarDaz" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>
+    @JaguarDaz
+  </a>
+  <h1>Jaguar<span class="green">Daz</span></h1>
+  <p class="subtitle">NCS – NoCopyrightSounds · Verwendete Musik in meinen Videos</p>
+</header>
+
+<main>
+  <div class="section-label">Lieder auswählen</div>
+  <div class="song-grid" id="songGrid"></div>
+
+  <div class="section-label">Copyright Text</div>
+  <div class="copyright-panel" id="copyrightPanel">
+    <div class="panel-header">
+      <span class="panel-title" id="panelTitle"></span>
+      <button class="copy-btn" id="copyBtn" onclick="copyText()">KOPIEREN</button>
+    </div>
+    <div class="copyright-text" id="copyrightText"></div>
+  </div>
+</main>
+
+<footer>
+  Alle Musiktitel gehören den jeweiligen Künstlern &amp; <a href="https://ncs.io" target="_blank">NoCopyrightSounds</a>
+  &nbsp;·&nbsp;
+  <a href="https://www.youtube.com/@JaguarDaz" target="_blank">YouTube: @JaguarDaz</a>
+</footer>
+
+<script>
+  /* ============================================================
+     🎵 NEUES LIED HINZUFÜGEN – Einfach ein neues Objekt ans
+        Ende des SONGS-Arrays kopieren. Fertig!
+
+     Format:
+     {
+       title:  "Liedtitel",
+       artist: "Künstler",
+       copyright: `Song: Künstler - Titel
+Music provided by NoCopyrightSounds
+Free Download/Stream: http://ncs.io/LINK
+Watch: http://ncs.lnk.to/LINKАТ/youtube`
+     },
+  ============================================================ */
+  const SONGS = [
+    {
+      title: "Damaged",
+      artist: "Kronus",
+      copyright:
+`Song: Kronus - Damaged
+Music provided by NoCopyrightSounds
+Free Download/Stream: http://ncs.io/Damaged
+Watch: http://ncs.lnk.to/DamagedAT/youtube`
+    },
+    {
+      title: "Look No Further (ft Grace Luisa)",
+      artist: "Madison Mars",
+      copyright:
+`Song: Madison Mars – Look No Further (ft Grace Luisa) [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: http://ncs.io/LookNoFurther
+Watch: http://ncs.lnk.to/LookNoFurtherAT/youtube`
+    },
+    {
+      title: "Never Let You Down",
+      artist: "Itro",
+      copyright:
+`Song: Itro - Never Let You Down [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: http://ncs.io/NLYD
+Watch: http://ncs.lnk.to/NLYDAT/youtube`
+    },
+    {
+      title: "Lost pt. II",
+      artist: "Lost Sky x Shiah Maisel",
+      copyright:
+`Song: Lost Sky x Shiah Maisel - Lost pt. II
+Music provided by NoCopyrightSounds
+Free Download/Stream: http://ncs.io/lostptii
+Watch: http://ncs.lnk.to/lostptiiAT/youtube`
+    },
+    {
+      title: "Mortals (Rameses B Remix)",
+      artist: "Warriyo",
+      copyright:
+`Song: Warriyo - Mortals (Rameses B Remix)
+Music provided by NoCopyrightSounds
+Free Download/Stream: http://ncs.io/mortalsramesesbremix
+Watch: https://ncs.lnk.to/mortalsramesesbremixAT/youtube`
+    },
+    {
+      title: "Royalty",
+      artist: "Egzod, Maestro Chives, Neoni",
+      copyright:
+`Song: Egzod, Maestro Chives, Neoni - Royalty [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: http://ncs.io/Royalty
+Watch: http://ncs.lnk.to/RoyaltyAT/youtube`
+    },
+    {
+      title: "Uncharted",
+      artist: "NIVIRO",
+      copyright:
+`Song: NIVIRO - Uncharted
+Music provided by NoCopyrightSounds
+Free Download/Stream: http://ncs.io/N_Uncharted
+Watch: http://ncs.lnk.to/N_UnchartedAT/youtube`
+    },
+  ];
+  /* ============================================================
+     Ende der Konfiguration
+  ============================================================ */
+
+  let activeSong = null;
+
+  function buildGrid() {
+    const grid = document.getElementById('songGrid');
+    SONGS.forEach((song, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'song-btn';
+      btn.style.animationDelay = `${i * 55}ms`;
+      btn.innerHTML = `
+        <div class="song-number">NCS // ${String(i+1).padStart(2,'0')}</div>
+        <div class="song-title">${song.title}</div>
+        <div class="song-artist">${song.artist}</div>
+      `;
+      btn.onclick = () => showCopyright(i, btn);
+      grid.appendChild(btn);
+    });
+  }
+
+  function showCopyright(index, btn) {
+    const panel   = document.getElementById('copyrightPanel');
+    const title   = document.getElementById('panelTitle');
+    const text    = document.getElementById('copyrightText');
+    const copyBtn = document.getElementById('copyBtn');
+
+    document.querySelectorAll('.song-btn').forEach(b => b.classList.remove('active'));
+
+    if (activeSong === index) {
+      panel.classList.remove('visible');
+      activeSong = null;
+      return;
+    }
+
+    activeSong = index;
+    btn.classList.add('active');
+    copyBtn.textContent = 'KOPIEREN';
+    copyBtn.classList.remove('copied');
+
+    title.textContent = `${SONGS[index].title} – ${SONGS[index].artist}`;
+    text.textContent  = SONGS[index].copyright;
+    panel.classList.add('visible');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function copyText() {
+    const text    = document.getElementById('copyrightText').textContent;
+    const copyBtn = document.getElementById('copyBtn');
+    navigator.clipboard.writeText(text).then(() => {
+      copyBtn.textContent = '✓ KOPIERT';
+      copyBtn.classList.add('copied');
+      setTimeout(() => {
+        copyBtn.textContent = 'KOPIEREN';
+        copyBtn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  buildGrid();
+</script>
+</body>
+</html>
